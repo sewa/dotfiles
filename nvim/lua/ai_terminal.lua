@@ -264,12 +264,12 @@ local function zoom_ai_terminal()
     if zoom_state.is_zoomed then
         -- Restore previous width
         local width = zoom_state.prev_width or math.floor(vim.o.columns * config.claude_width_percent)
-        vim.api.nvim_win_set_width(ai_win, width)
+        vim.api.nvim_win_resize(ai_win, width, -1, { anchor = 'right' })
         zoom_state.is_zoomed = false
     else
         -- Save current width and maximize
         zoom_state.prev_width = vim.api.nvim_win_get_width(ai_win)
-        vim.api.nvim_win_set_width(ai_win, vim.o.columns)
+        vim.api.nvim_win_resize(ai_win, vim.o.columns, -1, { anchor = 'right' })
         zoom_state.is_zoomed = true
     end
 

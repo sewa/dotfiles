@@ -40,7 +40,7 @@ dotfiles/
 │   ├── lazy-lock.json        # Plugin lockfile
 │   ├── lua/
 │   │   ├── packages.lua      # Plugin definitions
-│   │   ├── lsp.lua           # LSP setup with Mason
+│   │   ├── lsp.lua           # LSP setup (vim.lsp.enable)
 │   │   ├── keymap.lua        # All keybindings
 │   │   ├── options.lua       # Editor settings
 │   │   └── ai_terminal.lua   # AI (Claude, Codex) and shell terminals
@@ -62,7 +62,7 @@ dotfiles/
 | Category | Plugin | Purpose |
 |----------|--------|---------|
 | Plugin Manager | lazy.nvim | With lockfile |
-| LSP | mason.nvim, nvim-lspconfig | Auto-install and configure LSPs |
+| LSP | nvim-lspconfig | Server configs (servers installed via Homebrew/gem) |
 | Completion | blink.cmp, friendly-snippets | Autocomplete with snippets |
 | Formatting | conform.nvim | Prettier for web files |
 | Fuzzy Finding | fzf-lua | Files, grep, buffers, git |
@@ -74,7 +74,6 @@ dotfiles/
 | UI | github-nvim-theme, lualine, which-key | Dark theme, statusline, keymap hints |
 | Diagnostics | trouble.nvim | Diagnostics list |
 | TypeScript | better-ts-errors.nvim | Readable TypeScript errors |
-| Elixir | elixir-tools.nvim | NextLS, Credo |
 
 ### Keybindings
 
@@ -233,10 +232,17 @@ Neovim's built-in LSP maps also work: `grn`, `gra`, `grr`, `gri`, `grt`, `K`, `[
 
 ### LSP Servers
 
-- **TypeScript:** ts_ls (auto-installed)
-- **Lua:** lua_ls (auto-installed)
-- **Ruby:** ruby-lsp (`gem install ruby-lsp` per Ruby version via asdf, not Mason)
-- **Elixir:** NextLS and Credo via elixir-tools (ElixirLS available but disabled)
+No Mason: servers are installed system-wide and enabled in `lsp.lua`.
+
+```bash
+brew install lua-language-server typescript-language-server expert prettierd
+gem install ruby-lsp   # once per asdf Ruby version
+```
+
+- **TypeScript:** ts_ls
+- **Lua:** lua_ls (knows the Neovim runtime when editing this config)
+- **Ruby:** ruby-lsp via the asdf shim, with on-type formatting (auto `end`)
+- **Elixir:** Expert, the official Elixir language server
 
 ### Formatting
 
@@ -372,8 +378,7 @@ Hold `V` + movement key to select text. Excluded from terminals and editors (whe
 
 ### Elixir
 
-- NextLS and Credo
-- With ElixirLS enabled only: pipe manipulation `<leader>lfp` (from) / `<leader>ltp` (to), macro expansion `<leader>lem`
+- Expert (official language server), formatting via `mix format`
 
 ### JavaScript/TypeScript
 

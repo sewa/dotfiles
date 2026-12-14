@@ -11,7 +11,7 @@ Personal dotfiles repository for macOS development environment. Manages configur
 - `nvim/` - Neovim configuration (Lua-based)
   - `init.lua` - Entry point, loads modules and sets up lazy.nvim
   - `lua/packages.lua` - Plugin definitions using lazy.nvim
-  - `lua/lsp.lua` - Language Server Protocol setup with Mason
+  - `lua/lsp.lua` - Language Server Protocol setup (`vim.lsp.enable`)
   - `lua/keymap.lua` - All keybindings organized by category
   - `lua/ai_terminal.lua` - Terminal management for Claude Code integration
   - `lua/options.lua` - Editor settings
@@ -25,7 +25,7 @@ Personal dotfiles repository for macOS development environment. Manages configur
 **Plugin Manager:** lazy.nvim with lockfile (`lazy-lock.json`)
 
 **Key Subsystems:**
-- LSP: Mason manages server installation; lspconfig handles setup
+- LSP: no Mason; servers come from Homebrew (lua_ls, ts_ls, expert) or per-Ruby gem (ruby-lsp); nvim-lspconfig provides configs
 - Completion: blink.cmp with friendly-snippets
 - Formatting: Conform.nvim (Prettier for web filetypes, LSP fallback otherwise)
 - Fuzzy Finding: fzf-lua for all search operations
@@ -47,6 +47,10 @@ Personal dotfiles repository for macOS development environment. Manages configur
 ```bash
 # Required for fzf-lua
 brew install fzf fd rg bat delta
+
+# Language servers and formatter
+brew install lua-language-server typescript-language-server expert prettierd
+gem install ruby-lsp   # per asdf Ruby version
 
 # Font
 brew tap homebrew/cask-fonts

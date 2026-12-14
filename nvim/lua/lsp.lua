@@ -99,7 +99,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 -- blink.cmp registers its own capabilities on vim.lsp.config('*') from its
 -- plugin/ file, so there is nothing to wire up here.
 
-local function on_attach_disable_ts_formatting(client, bufnr)
+local function on_attach_disable_ts_formatting(client)
     client.server_capabilities.documentFormattingProvider = false
     client.server_capabilities.documentRangeFormattingProvider = false
 end
@@ -108,22 +108,27 @@ vim.lsp.config('ts_ls', {
     on_attach = on_attach_disable_ts_formatting,
 })
 
--- ruby-lsp is installed per-Ruby with `gem install ruby-lsp` and picked up via
--- the asdf shim, not through Mason: a Mason-installed gem binds its native
--- extensions to whatever Ruby was active at install time and breaks on switch.
--- It shells out to rubocop for diagnostics and formatting when the project has
--- it, so <leader>lf's LSP fallback covers Ruby with no Conform entry.
-vim.lsp.enable('ruby_lsp')
+-- lua_ls picks up nvim/.luarc.json, which adds ${env:VIMRUNTIME} as a library
+-- so `vim.*` is typed (Neovim exports $VIMRUNTIME to child processes).
 
-require('mason').setup({})
-
-local mlsp = require('mason-lspconfig')
-
--- mason-lspconfig v2 removed `handlers`; installed servers are enabled
--- automatically via `automatic_enable` (default true).
-mlsp.setup({
-    ensure_installed = {
-        'ts_ls',
-        'lua_ls',
-    },
+-- ruby-lsp formats on `end`-worthy keystrokes (auto-inserts `end` after
+-- def/do/if, continues comments). ts_ls also supports on-type formatting but
+-- would fight Prettier, so this stays Ruby-only.
+vim.api.nvim_create_autocmd('LspAttach', {
+    group = lsp_cmds,
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == 'ruby_lsp' then
+            vim.lsp.on_type_formatting.enable(true, { client_id = client.id })
+        end
+    end,
 })
+
+-- Servers are installed outside Neovim (no Mason), so each must be on $PATH:
+--   brew install lua-language-server typescript-language-server expert
+--   gem install ruby-lsp   # once per asdf Ruby version
+-- ruby-lsp goes through the asdf shim so it always runs under the project's
+-- Ruby; it shells out to rubocop for diagnostics and formatting when the
+-- project has it. Expert is the official Elixir server and formats via
+-- `mix format`. Both are covered by <leader>lf's LSP fallback.
+vim.lsp.enable({ 'lua_ls', 'ts_ls', 'ruby_lsp', 'expert' })

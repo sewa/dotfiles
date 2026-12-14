@@ -1,12 +1,10 @@
 {
   "runtime": {
-    "version": "LuaJIT"
-  },
-  "diagnostics": {
-    "globals": ["vim"]
+    "version": "LuaJIT",
+    "path": ["lua/?.lua", "lua/?/init.lua"]
   },
   "workspace": {
-    "library": [],
+    "library": ["${env:VIMRUNTIME}"],
     "checkThirdParty": false
   }
 }

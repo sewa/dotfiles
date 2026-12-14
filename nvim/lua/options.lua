@@ -1,4 +1,6 @@
-local opt = vim.opt
+-- vim.o for plain values (typed, and what lua_ls checks against); vim.opt only
+-- where table/list syntax is needed.
+local opt = vim.o
 
 -- Files
 opt.swapfile = true
@@ -29,11 +31,11 @@ opt.smoothscroll  = true
 -- UI
 opt.cursorline    = true
 opt.list          = true
-opt.listchars     = { tab = '» ', trail = '·', nbsp = '␣' }
-opt.fillchars     = { eob = ' ' }
+vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+vim.opt.fillchars = { eob = ' ' }
 opt.pumheight     = 15
 opt.winborder     = 'rounded'
-opt.shortmess:append('cWsI')
+vim.opt.shortmess:append('cWsI')
 
 -- Margin
 opt.foldcolumn     = '0'

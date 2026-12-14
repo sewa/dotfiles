@@ -1,6 +1,5 @@
 require('lazy').setup({
-    'mason-org/mason.nvim',
-    'mason-org/mason-lspconfig.nvim',
+    -- Server configs only (lsp/*.lua); servers are enabled in lsp.lua.
     'neovim/nvim-lspconfig',
     {
         "OlegGulevskyy/better-ts-errors.nvim",
@@ -21,17 +20,21 @@ require('lazy').setup({
         lazy = true, -- loaded on require by the <leader>lf format keymap
         cmd = "ConformInfo",
         config = function()
+            -- Without stop_after_first Conform runs *every* listed formatter in
+            -- sequence; this picks prettierd and only falls back to prettier
+            -- when prettierd is missing.
+            local prettier = { "prettierd", "prettier", stop_after_first = true }
             require("conform").setup({
                 formatters_by_ft = {
-                    javascript = { "prettierd", "prettier" },
-                    typescript = { "prettierd", "prettier" },
-                    javascriptreact = { "prettierd", "prettier" },
-                    typescriptreact = { "prettierd", "prettier" },
-                    json = { "prettierd", "prettier" },
-                    css = { "prettierd", "prettier" },
-                    scss = { "prettierd", "prettier" },
-                    markdown = { "prettierd", "prettier" },
-                    yaml = { "prettierd", "prettier" },
+                    javascript = prettier,
+                    typescript = prettier,
+                    javascriptreact = prettier,
+                    typescriptreact = prettier,
+                    json = prettier,
+                    css = prettier,
+                    scss = prettier,
+                    markdown = prettier,
+                    yaml = prettier,
                 },
                 format_on_save = false,
             })
@@ -217,40 +220,6 @@ require('lazy').setup({
     },
 
     {
-        "elixir-tools/elixir-tools.nvim",
-        version = "*",
-        ft = { "elixir", "eelixir", "heex", "surface" },
-        config = function()
-            local elixir = require("elixir")
-            local elixirls = require("elixir.elixirls")
-
-            -- nextls + elixirls both enabled ran two language servers on every
-            -- Elixir buffer and triggered a blocking "Install ElixirLS" prompt.
-            -- nextls is the actively developed one; flip `enable` on the two
-            -- blocks below to go back to ElixirLS.
-            elixir.setup {
-                nextls = { enable = true },
-                credo = {},
-                elixirls = {
-                    enable = false,
-                    settings = elixirls.settings {
-                        dialyzerEnabled = false,
-                        enableTestLenses = false,
-                    },
-                    on_attach = function(client, bufnr)
-                        vim.keymap.set("n", "<leader>lfp", ":ElixirFromPipe<cr>", { buffer = true, noremap = true })
-                        vim.keymap.set("n", "<leader>ltp", ":ElixirToPipe<cr>", { buffer = true, noremap = true })
-                        vim.keymap.set("v", "<leader>lem", ":ElixirExpandMacro<cr>", { buffer = true, noremap = true })
-                    end,
-                }
-            }
-        end,
-        dependencies = {
-            "nvim-lua/plenary.nvim",
-        },
-    },
-
-    {
         'nvim-treesitter/nvim-treesitter',
         branch = 'main',
         lazy = false,
@@ -260,8 +229,13 @@ require('lazy').setup({
         build = ':TSUpdate',
         config = function()
             -- Async and idempotent: only installs missing parsers
-            require('nvim-treesitter').install({ 'ruby', 'lua', 'typescript', 'javascript', 'css', 'bash', 'elixir',
-                'eex', 'heex', 'erlang', 'html' })
+            require('nvim-treesitter').install({
+                'ruby', 'embedded_template', -- embedded_template = ERB
+                'elixir', 'eex', 'heex', 'erlang',
+                'lua', 'vim', 'vimdoc', 'query',
+                'typescript', 'tsx', 'javascript', 'html', 'css', 'scss',
+                'bash', 'json', 'yaml', 'toml', 'markdown', 'markdown_inline',
+            })
 
             require('nvim-treesitter-textobjects').setup({
                 select = {
